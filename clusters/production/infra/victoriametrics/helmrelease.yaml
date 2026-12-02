@@ -20,6 +20,13 @@ spec:
     vmsingle:
       enabled: true
       spec:
+        resources:
+          limits:
+            cpu: 1500m
+            memory: 2500Mi
+          requests:
+            cpu: 1000m
+            memory: 2000Mi
         retentionPeriod: "180d"
         storage:
           storageClassName: ceph-rbd-pve-unreplicated
@@ -48,6 +55,14 @@ spec:
             kind: ListenerSet
             name: monitoring.i.as216455.net
             namespace: gateway
+      spec:
+        resources:
+          limits:
+            cpu: 1000m
+            memory: 500Mi
+          requests:
+            cpu: 500m
+            memory: 200Mi
 
     vmalert:
       enabled: true

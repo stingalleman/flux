@@ -20,6 +20,8 @@ spec:
     vmsingle:
       enabled: true
       spec:
+        extraArgs:
+          maxLabelsPerTimeseries: "64"
         resources:
           limits:
             cpu: 1500m

@@ -29,7 +29,7 @@ spec:
           requests:
             cpu: 1000m
             memory: 2000Mi
-        retentionPeriod: "180d"
+        retentionPeriod: "13m"
         storage:
           storageClassName: ceph-rbd-pve-unreplicated
           resources:

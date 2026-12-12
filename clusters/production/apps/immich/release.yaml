@@ -8,6 +8,10 @@ spec:
     kind: OCIRepository
     name: immich
   interval: 24h
+  install:
+    disableSchemaValidation: true # https://github.com/immich-app/immich-charts/issues/428
+  upgrade:
+    disableSchemaValidation: true # https://github.com/immich-app/immich-charts/issues/428
   values:
     controllers:
       main:

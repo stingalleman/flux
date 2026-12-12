@@ -13,8 +13,6 @@ spec:
       main:
         containers:
           main:
-            image:
-              tag: v3.0.3
             resources:
               requests:
                 memory: 512Mi
@@ -78,6 +76,11 @@ spec:
       enabled: true
       controllers:
         main:
+          containers:
+            main:
+              image:
+                repository: ghcr.io/immich-app/immich-server
+                tag: v3.0.3
           resources:
             requests:
               memory: 512Mi
@@ -88,6 +91,13 @@ spec:
 
     machine-learning:
       enabled: false
+      controllers:
+        main:
+          containers:
+            main:
+              image:
+                repository: ghcr.io/immich-app/immich-machine-learning
+                tag: v3.0.3
       # persistence:
       #   cache:
       #     enabled: true

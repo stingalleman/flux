@@ -59,6 +59,9 @@ spec:
       # -- Set to true to enable the CronJob. Note that you need to specify either cronjob.auth.existingSecret or cronjob.auth.token for it to actually be deployed.
       enabled: true
 
+      image:
+        tag: version-6.7.17
+
       # -- Authorization for the CronJob. See https://docs.firefly-iii.org/firefly-iii/advanced-installation/cron/#request-a-page-over-the-web
       auth:
         # -- The name of a secret containing a data.token field with the cronjob token

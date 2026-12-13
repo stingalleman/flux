@@ -10,7 +10,6 @@ spec:
       kind: ListenerSet
       name: i.as216455.net
       namespace: gateway
-      sectionName: https
   rules:
     - backendRefs:
         - name: openshell

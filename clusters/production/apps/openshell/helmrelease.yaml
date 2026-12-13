@@ -1,0 +1,17 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openshell
+  namespace: openshell
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: openshell
+  interval: 24h
+  values:
+    grpcRoute:
+      enabled: true
+      gateway:
+        create: true
+        className: envoy-gateway
+        name: openshell-ingress

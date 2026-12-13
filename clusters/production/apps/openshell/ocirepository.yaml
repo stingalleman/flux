@@ -1,0 +1,8 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: openshell
+  namespace: openshell
+spec:
+  interval: 10m
+  url: oci://quay.io/ai-openshell/charts/openshell

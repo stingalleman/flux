@@ -20,8 +20,4 @@ spec:
       adminRole: openshell-admin
       userRole: openshell
     grpcRoute:
-      enabled: true
-      gateway:
-        create: true
-        className: envoy-gateway
-        name: openshell-ingress
+      enabled: false

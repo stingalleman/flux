@@ -6,3 +6,5 @@ metadata:
 spec:
   interval: 10m
   url: oci://quay.io/ai-openshell/charts/openshell
+  ref:
+    tag: 0.1.12

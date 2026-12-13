@@ -9,6 +9,16 @@ spec:
     name: openshell
   interval: 24h
   values:
+    server:
+      disableTls: true
+    auth:
+      allowUnauthenticatedUsers: false
+    oidc:
+      issuer: http://authentik-server.authentik/application/o/openshell/
+      audience: openshell-cli
+      rolesClaim: groups
+      adminRole: openshell-admin
+      userRole: openshell
     grpcRoute:
       enabled: true
       gateway:

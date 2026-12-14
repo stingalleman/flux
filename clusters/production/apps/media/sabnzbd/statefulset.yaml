@@ -16,7 +16,7 @@ spec:
       terminationGracePeriodSeconds: 10
       containers:
         - name: sabnzbd
-          image: lscr.io/linuxserver/sabnzbd:5.1.3
+          image: lscr.io/linuxserver/sabnzbd:5.2.0@sha256:cdbf9cd78f076f619610afe6b426c8a56951d5f7d1a91a74aad9c4330ec9ac77
           resources:
             requests:
               cpu: 3000m

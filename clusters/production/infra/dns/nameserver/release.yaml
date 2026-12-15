@@ -6,7 +6,7 @@ metadata:
 spec:
   chart:
     spec:
-      version: 1.50.8
+      version: 1.50.10
       chart: coredns
       sourceRef:
         kind: HelmRepository

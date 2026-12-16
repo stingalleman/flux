@@ -7,4 +7,5 @@ spec:
   interval: 10m
   url: oci://quay.io/ai-openshell/charts/openshell
   ref:
-    tag: 0.1.12
+    tag: 0.1.13
+    digest: sha256:704e770592ef88c7e21cba539444d89155f159dab5b6e2b404a5b527e7d0a705

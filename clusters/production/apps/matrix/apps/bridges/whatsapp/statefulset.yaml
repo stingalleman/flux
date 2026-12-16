@@ -17,7 +17,7 @@ spec:
       terminationGracePeriodSeconds: 10
       containers:
         - name: bridge-whatsapp
-          image: dock.mau.dev/mautrix/whatsapp:v26.11@sha256:0f44d561ea591072182ea99bebd463fa8acd0af8400eb3f9c88a90a8cc569805
+          image: dock.mau.dev/mautrix/whatsapp:v26.12@sha256:c67e6a70c020a17a5802befbddf3dd86d7a76741e4ee0a3d7b76aed834e812d8
           command:
             - "/usr/bin/mautrix-whatsapp"
             - "--config"

@@ -1,3 +1,5 @@
 [tools]
-flux2 = "2.10.2"
 "aqua:kubescape/kubescape" = "latest"
+"github:home-operations/flate" = "latest"
+flux2 = "2.10.2"
+pre-commit = "4.7.0"

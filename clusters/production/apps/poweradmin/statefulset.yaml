@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: poweradmin
-          image: poweradmin/poweradmin:4.4.3
+          image: poweradmin/poweradmin:4.5.1@sha256:40f84cd7af23c248e008c0c109d7a809040f267384ee333fbe97e7cf7a5cfc14
           ports:
             - containerPort: 80
               name: http

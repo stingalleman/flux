@@ -11,7 +11,7 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: kubescape
-      version: "1.42.0"
+      version: "1.43.0"
   interval: 24h
   values:
     capabilities:

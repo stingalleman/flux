@@ -16,15 +16,10 @@ spec:
     spec:
       containers:
         - name: poweradmin
-          image: poweradmin/poweradmin:stable
+          image: poweradmin/poweradmin:4.4.3
           ports:
             - containerPort: 80
               name: http
           envFrom:
             - secretRef:
                 name: poweradmin
-
-# docker run -d --name poweradmin -p 80:80 \
-
-#   poweradmin/poweradmin:stable
-

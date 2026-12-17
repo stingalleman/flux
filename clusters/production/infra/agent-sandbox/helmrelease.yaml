@@ -20,4 +20,4 @@ spec:
       create: false
     image:
       repository: registry.k8s.io/agent-sandbox/agent-sandbox-controller
-      tag: v1.0.14 # keep in sync with gitrepository.yaml
+      tag: v1.0.15@sha256:31481ec7aaa0f41dfa051be08dd1229c33b2e81eb2c5cc6229ede91bd1f3a6f0 # keep in sync with gitrepository.yaml

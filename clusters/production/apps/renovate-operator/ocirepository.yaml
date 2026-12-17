@@ -1,0 +1,11 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: renovate-operator
+  namespace: renovate-operator
+spec:
+  interval: 10m
+  url: oci://ghcr.io/mogenius/helm-charts/renovate-operator
+  provider: generic
+  ref:
+    semver: "7.2.0"

@@ -8,3 +8,13 @@ spec:
     kind: OCIRepository
     name: renovate-operator
   interval: 24h
+  values:
+    route:
+      enabled: true
+      hostnames:
+        - renovate.i.as216455.net
+      parentRefs:
+        - group: gateway.networking.k8s.io
+          kind: ListenerSet
+          name: media.i.as216455.net
+          namespace: gateway

@@ -1,6 +1,6 @@
 ---
 - name: Configure router
-  hosts: ams_rtr02
+  hosts: ams_rtr01
   become: true
   roles:
     - bird

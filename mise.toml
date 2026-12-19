@@ -3,4 +3,4 @@
 "github:home-operations/flate" = "latest"
 flux2 = "2.10.2"
 pre-commit = "4.7.0"
-ansible = { version = "14.6.0", with = ["netaddr"] }
+ansible = { version = "14.7.0", with = ["netaddr"] }

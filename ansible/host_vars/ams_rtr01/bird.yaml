@@ -26,15 +26,17 @@ local_as: 216455
 
 types:
   customer:
-    local_pref: 7000
-  transit:
-    local_pref: 3000
+    local_pref: 10000
   peer:
-    local_pref: 6000
+    local_pref: 7000
   ix_peer:
     local_pref: 5000
   routeserver:
     local_pref: 4000
+  dynamic_kube:
+    local_pref: 2000
+  transit:
+    local_pref: 1000
 
 ix:
   amsix:
@@ -49,11 +51,43 @@ ix:
     local_pref: 5200
 
 peers:
-  - name: "KUBE"
+  - name: k8s-production
     neighbors:
       - ip: 2a07:54c7:5201:7377::/64
+        multiprotocol: true
+        source: 2a07:54c7:5201:7377::1
+        import_filter: all
+        export_filter: none
     as: 65500
     type: dynamic_kube
+
+  - name: NetOne
+    as: 200132
+    type: transit
+    graceful_restart: true
+    neighbors:
+      - ip: 195.95.177.64
+      - ip: 2001:67c:dec:195:95:177a:64:a
+        source: 2001:67c:dec:195:95:177a:64:b
+
+  - name: thuis
+    as: 216455
+    type: peer
+    graceful_restart: true
+    neighbors:
+      - ip: 10.10.12.2
+        multiprotocol: true
+        import_filter: all
+        export_filter: none
+
+  - name: bgp.tools
+    as: 212232
+    multihop: 255
+    type: looking_glass
+    neighbors:
+      - ip: 2a0c:2f07:9459::b19 # eBGP
+        source: 2a05:dfc1:8502::1
+        multiprotocol: true
 
   # - name: "AMSIX RS #1"
   #   neighbors:
@@ -74,14 +108,6 @@ peers:
   #   as: 6777
   #   local_pref: 4100
   #   type: routeserver
-
-  - name: NetOne
-    as: 200132
-    type: transit
-    local_pref: 3500
-    neighbors:
-      - ip: 195.95.177.64
-      - ip: 2001:67c:dec:195:95:177a:64:b
 
   # - name: Jelle Luteijn
   #   as: 212855
@@ -140,13 +166,6 @@ peers:
   #       disabled: true
   #     - ip: 2001:7f8:1::a503:132:1 # AMS-IX
   #     - ip: 80.249.208.111
-
-  # TODO: add tx-path
-  - name: bgproutes.io
-    as: 65000
-    # as_set: AS215577:AS-LUCAS
-    neighbors:
-      - ip: 2a01:4f8:1c1a:bf78::1 # eBGP
 
 prefixlists:
   - name: as216455_inet6

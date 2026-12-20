@@ -1,0 +1,96 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: inventree
+  namespace: inventree
+spec:
+  chart:
+    spec:
+      chart: inventree
+      sourceRef:
+        kind: HelmRepository
+        name: inventree
+      version: "0.4.44"
+  interval: 24h
+  values:
+    env: {}
+      # INVENTREE_TRUSTED_ORIGINS: "https://inventree.i.as216455.net"
+    global:
+      siteUrl: "https://inventree.i.as216455.net"
+      adminSecret: "admin-user"
+
+      dbSecrets:
+        - name: INVENTREE_DB_ENGINE
+          value: "postgresql"
+        - name: INVENTREE_DB_NAME
+          valueFrom:
+            secretKeyRef:
+              name: "inventree-psql-app"
+              key: dbname
+        - name: INVENTREE_DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: "inventree-psql-app"
+              key: username
+        - name: INVENTREE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: "inventree-psql-app"
+              key: password
+        - name: INVENTREE_DB_HOST
+          valueFrom:
+            secretKeyRef:
+              name: "inventree-psql-app"
+              key: host
+        - name: INVENTREE_DB_PORT
+          valueFrom:
+            secretKeyRef:
+              name: "inventree-psql-app"
+              key: port
+
+      emailSecrets:
+        - name: INVENTREE_EMAIL_HOST
+          value: "mail.as216455.net"
+      # Or by referencing values from pre-existing secrets:
+      # - name: INVENTREE_EMAIL_USERNAME
+      #   valueFrom:
+      #     secretKeyRef:
+      #       name: "inventree-email"
+      #       key: username
+
+      initEnabled: true
+
+      ssoConfig:
+        backends:
+          - "allauth.socialaccount.providers.openid_connect"
+        providerSecretName: authentik-sso
+
+    plugins:
+      enabled: true
+
+    image:
+      repository: inventree/inventree
+      tag: "1.7.7"
+
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - group: gateway.networking.k8s.io
+          kind: ListenerSet
+          name: i.as216455.net
+          namespace: gateway
+      hostnames:
+        - inventree.i.as216455.net
+
+    resources: {}
+      # limits:
+      #   cpu: 100m
+      #   memory: 128Mi
+      # requests:
+      #   cpu: 100m
+      #   memory: 128Mi
+
+    persistence:
+      enabled: false
+      storageClass: "ceph-rbd-pve"
+      size: 5Gi

@@ -1,0 +1,8 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: inventree
+  namespace: inventree
+spec:
+  interval: 24h
+  url: https://inventree.github.io/helm-charts

@@ -13,8 +13,9 @@ spec:
       version: "0.4.44"
   interval: 24h
   values:
-    env: {}
-      # INVENTREE_TRUSTED_ORIGINS: "https://inventree.i.as216455.net"
+    env:
+      INVENTREE_GLOBAL_SETTINGS: '{"LOGIN_ENABLE_SSO": true, "LOGIN_ENABLE_SSO_REG": false}'
+
     global:
       siteUrl: "https://inventree.i.as216455.net"
       adminSecret: "admin-user"

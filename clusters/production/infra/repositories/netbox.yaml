@@ -1,9 +1,10 @@
 apiVersion: source.toolkit.fluxcd.io/v1
-kind: HelmRepository
+kind: OCIRepository
 metadata:
   name: netbox
   namespace: flux-system
 spec:
-  type: oci
   interval: 10m
-  url: oci://ghcr.io/netbox-community/netbox-chart
+  url: oci://ghcr.io/netbox-community/netbox-chart/netbox
+  ref:
+    tag: 8.3.105

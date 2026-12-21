@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: grocy
-          image: lscr.io/linuxserver/grocy:latest
+          image: lscr.io/linuxserver/grocy:latest@sha256:93975fb6e86b4580ed0306160e604ef32e05779ad4462175bbc28d6da88bef81
           # resources:
           #   limits:
           #     memory: "128Mi"

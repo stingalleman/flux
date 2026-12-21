@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: atlas-exporter
-          image: czerwonk/atlas_exporter
+          image: czerwonk/atlas_exporter@sha256:a3a424f3df31ee53e81462582482b6c6a7c2f1ef2e48125ecb7837875fc4d116
           env:
             - name: CONFIG
               value: /config/config.yaml

@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: mediamtx
-          image: bluenviron/mediamtx:latest-ffmpeg
+          image: bluenviron/mediamtx:latest-ffmpeg@sha256:5eaaa67d61e2202458684c8b7da2c4f91f9536970a69db37858b3044a8b016d0
           ports:
             - containerPort: 8889
               name: http

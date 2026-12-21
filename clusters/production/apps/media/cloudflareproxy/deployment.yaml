@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: cloudflareproxy
-          image: ghcr.io/sarperavci/cloudflarebypassforscraping:latest
+          image: ghcr.io/sarperavci/cloudflarebypassforscraping:latest@sha256:ced0642fa548e0fcb2b8afce0d38c72542716f6bd02c46151f323caf1ad1a5cd
           ports:
             - containerPort: 8000
               name: http

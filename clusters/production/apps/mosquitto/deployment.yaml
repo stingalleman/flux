@@ -20,7 +20,7 @@ spec:
       securityContext:
         fsGroup: 33
       containers:
-        - image: eclipse-mosquitto:latest
+        - image: eclipse-mosquitto:latest@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
           name: mosquitto
           resources:
             requests:

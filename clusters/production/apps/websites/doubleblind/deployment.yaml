@@ -26,7 +26,7 @@ spec:
         - name: ghcr-login-secret
       containers:
         - name: doubleblind-site
-          image: ghcr.io/wouter173/doubleblind.nl:sha-ddacf38
+          image: ghcr.io/wouter173/doubleblind.nl:sha-ddacf38@sha256:d7920ee06ad757979fe62ab7a6d9fde3b424d82a5fef89d2ab1bf100b1c73800
           resources:
             requests:
               cpu: 100m

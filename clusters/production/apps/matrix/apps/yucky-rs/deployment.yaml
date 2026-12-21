@@ -20,7 +20,7 @@ spec:
       serviceAccountName: yucky-rs
       containers:
         - name: yucky-rs
-          image: ghcr.io/maishond/yucky.rs-matrix:main
+          image: ghcr.io/maishond/yucky.rs-matrix:main@sha256:349696fe974ca89b3a5e90d0b85da24e53de74a9aa59d7fafbf0a9a973889bf7
           # image: ghcr.io/maishond/yucky.rs-matrix@sha256:883f5f1d5aceafe94bc28361ccf7edba27d0305d4a5f3d89b82cd60f218947a2
           imagePullPolicy: Always
           # resources:

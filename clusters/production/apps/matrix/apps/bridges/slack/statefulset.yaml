@@ -17,7 +17,7 @@ spec:
       terminationGracePeriodSeconds: 10
       containers:
         - name: bridge-slack
-          image: dock.mau.dev/mautrix/slack:latest
+          image: dock.mau.dev/mautrix/slack:latest@sha256:f65411f9e75e0ab2013fe82dd6ec38368c187299de92cded01a4a1de43a5b2af
           command:
             - "/usr/bin/mautrix-slack"
             - "--config"

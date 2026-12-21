@@ -30,7 +30,7 @@ spec:
       #   runAsGroup: 2000
       containers:
         - name: stalwart
-          image: ghcr.io/stingalleman/stalwart:v0.16.3
+          image: ghcr.io/stingalleman/stalwart:v0.16.3@sha256:ea7fae75e9b5e7202c3d17c0c8d8ebe34b6df69d16ff44ff0b83d8a49b1f46d9
           imagePullPolicy: IfNotPresent
           args:
             - "--config"

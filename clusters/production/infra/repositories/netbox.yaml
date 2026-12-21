@@ -7,5 +7,5 @@ spec:
   interval: 10m
   url: oci://ghcr.io/netbox-community/netbox-chart/netbox
   ref:
-    tag: 8.3.105
-    digest: sha256:3ae338384d61585ccff00bd4074f12eac0829bc57932ae5958105bb82a1a04c1
+    tag: 8.5.0
+    digest: sha256:30c591015ea8e9ce960974b20a4f8942f184d3566275a347e41317be18cacfbe

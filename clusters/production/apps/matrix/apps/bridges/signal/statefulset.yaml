@@ -17,7 +17,7 @@ spec:
       terminationGracePeriodSeconds: 10
       containers:
         - name: bridge-signal
-          image: dock.mau.dev/mautrix/signal:latest
+          image: dock.mau.dev/mautrix/signal:latest@sha256:37a75bbb7d52c2b53c3244031d3725c934ab02dc8150a6d47d733912c1c98422
           command:
             - "/usr/bin/mautrix-signal"
             - "--config"

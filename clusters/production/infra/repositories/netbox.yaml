@@ -8,3 +8,4 @@ spec:
   url: oci://ghcr.io/netbox-community/netbox-chart/netbox
   ref:
     tag: 8.3.105
+    digest: sha256:3ae338384d61585ccff00bd4074f12eac0829bc57932ae5958105bb82a1a04c1

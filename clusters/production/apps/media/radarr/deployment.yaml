@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: radarr
-          image: lscr.io/linuxserver/radarr:version-6.4.4.10685
+          image: lscr.io/linuxserver/radarr:version-6.4.4.10685@sha256:7a20f20de63706eee2ff6e4ac1f989a70c961f456aa47ccb6c78f2bb7657d9ae
           # resources:
           #   requests:
           #     cpu: 100m

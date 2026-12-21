@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: mqtt2prometheus
-          image: ghcr.io/hikhvar/mqtt2prometheus:v0.1.8-RC2
+          image: ghcr.io/hikhvar/mqtt2prometheus:v0.1.8-RC2@sha256:8e166d36feaa5ddcad703eef3a2c5167a154d6eef306a40fe6509861580c0714
           resources:
             limits:
               memory: 512Mi

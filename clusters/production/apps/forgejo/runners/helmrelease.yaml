@@ -103,7 +103,7 @@ spec:
       podspec-default.yaml: |
         containers:
           - name: main
-            image: ghcr.io/bjw-s-labs/forgejo-runner:ubuntu-24.04
+            image: ghcr.io/bjw-s-labs/forgejo-runner:ubuntu-24.04@sha256:8b7a25c7b3235c27e97df1cbb8411c1d12d2676e739265b5fbb66bb55f72dbf6
             imagePullPolicy: IfNotPresent
             env:
               - name: DEBIAN_FRONTEND
@@ -119,7 +119,7 @@ spec:
       podspec-docker.yaml: |
         initContainers:
           - name: dind
-            image: docker:29-dind
+            image: docker:29-dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c
             securityContext:
               privileged: true
             restartPolicy: Always
@@ -142,7 +142,7 @@ spec:
               failureThreshold: 30
         containers:
           - name: main
-            image: ghcr.io/bjw-s-labs/forgejo-runner:ubuntu-24.04
+            image: ghcr.io/bjw-s-labs/forgejo-runner:ubuntu-24.04@sha256:8b7a25c7b3235c27e97df1cbb8411c1d12d2676e739265b5fbb66bb55f72dbf6
             imagePullPolicy: IfNotPresent
             env:
               - name: DEBIAN_FRONTEND
@@ -173,7 +173,7 @@ spec:
       podspec-docker-large.yaml: |
         initContainers:
           - name: dind
-            image: docker:29-dind
+            image: docker:29-dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c
             securityContext:
               privileged: true
             restartPolicy: Always
@@ -196,7 +196,7 @@ spec:
               failureThreshold: 30
         containers:
           - name: main
-            image: ghcr.io/bjw-s-labs/forgejo-runner:ubuntu-24.04
+            image: ghcr.io/bjw-s-labs/forgejo-runner:ubuntu-24.04@sha256:8b7a25c7b3235c27e97df1cbb8411c1d12d2676e739265b5fbb66bb55f72dbf6
             imagePullPolicy: IfNotPresent
             env:
               - name: DEBIAN_FRONTEND

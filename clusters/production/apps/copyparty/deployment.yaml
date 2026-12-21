@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: copyparty
-          image: ghcr.io/9001/copyparty-ac:latest
+          image: ghcr.io/9001/copyparty-ac:latest@sha256:f1ca6cdf8455e579b3aa593067741d5a8dbfa5af27bafc5c2796a31afb8258ed
           ports:
             - containerPort: 3923
               name: http

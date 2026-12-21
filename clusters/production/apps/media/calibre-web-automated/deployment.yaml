@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: calibre-web
-          image: crocodilestick/calibre-web-automated:latest
+          image: crocodilestick/calibre-web-automated:latest@sha256:5e00373854247750cc3e4479b492ae09293ff5e06ed10177f226634d97888679
           resources:
             requests:
               memory: "128Mi"

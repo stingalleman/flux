@@ -42,7 +42,7 @@
         "docker"
       ],
       "matchFileNames": [
-        "clusters/production/apps/forgejo/release.yaml"
+        "clusters/production/apps/forgejo/helmrelease.yaml"
       ],
       "pinDigests": false
     },

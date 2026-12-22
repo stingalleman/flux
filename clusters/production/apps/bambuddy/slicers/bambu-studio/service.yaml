@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bambu-studio-api
+  labels:
+    app: bambu-studio-api
+spec:
+  selector:
+    app: bambu-studio-api
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+      protocol: TCP

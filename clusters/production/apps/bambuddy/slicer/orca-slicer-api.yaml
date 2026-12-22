@@ -33,7 +33,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: orca-slicer-api
-          image: ghcr.io/maziggy/orca-slicer-apiatest
+          image: ghcr.io/maziggy/orca-slicer-api:latest
           env:
             - name: NODE_ENV
               value: production

@@ -33,7 +33,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: bambu-studio-api
-          image: ghcr.io/maziggy/bambu-studio-apiatest
+          image: ghcr.io/maziggy/bambu-studio-api:latest
           env:
             - name: NODE_ENV
               value: production

@@ -33,7 +33,7 @@ spec:
             - name: BAMBUDDY_OIDC_AUTO_CREATE_USERS
               value: "true"
             - name: BAMBUDDY_OIDC_GROUP_MAPPING
-              value: '{"bambuddy":"Operators"}'
+              value: '{"bambuddy":"Operators","bambuddy-admins": "Administrators"}'
             - name: SLICER_API_URL
               value: http://orca-slicer-api:3000
             - name: BAMBU_STUDIO_API_URL

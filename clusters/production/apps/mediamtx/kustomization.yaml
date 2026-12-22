@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: mediamtx
 resources:
   - deployment.yaml
-  - service.yaml
   - httproute.yaml
+  - namespace.yaml
+  - service.yaml
   - udproute.yaml

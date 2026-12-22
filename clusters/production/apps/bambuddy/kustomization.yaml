@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: bambuddy
 resources:
   - deployment.yaml
+  - httproute.yaml
   - namespace.yaml
   - persistentvolumeclaim.yaml
   - service.yaml

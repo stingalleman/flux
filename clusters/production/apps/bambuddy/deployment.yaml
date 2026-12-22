@@ -41,7 +41,7 @@ spec:
           envFrom:
             - secretRef:
                 name: bambuddy-env
-          image: ghcr.io/maziggy/bambuddy:1.4.0
+          image: ghcr.io/maziggy/bambuddy:1.4.0@sha256:8dfabc059864b353b277927d2cea31f10722b465d849857468e0ffa0f7f018e2
           name: bambuddy
           ports:
             - containerPort: 8000

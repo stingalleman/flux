@@ -1,0 +1,133 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: ./kompose -f docker-compose.yml convert
+    kompose.version: 1.39.0 (f90c0f540)
+  labels:
+    io.kompose.service: bambuddy
+  name: bambuddy
+spec:
+  ports:
+    - name: "8000"
+      port: 8000
+      targetPort: 8000
+    - name: "3000"
+      port: 3000
+      targetPort: 3000
+    - name: "3002"
+      port: 3002
+      targetPort: 3002
+    - name: "8883"
+      port: 8883
+      targetPort: 8883
+    - name: "990"
+      port: 990
+      targetPort: 990
+    - name: "6000"
+      port: 6000
+      targetPort: 6000
+    - name: "322"
+      port: 322
+      targetPort: 322
+    - name: "2024"
+      port: 2024
+      targetPort: 2024
+    - name: "2025"
+      port: 2025
+      targetPort: 2025
+    - name: "2026"
+      port: 2026
+      targetPort: 2026
+    - name: "50000"
+      port: 50000
+      targetPort: 50000
+    - name: "50001"
+      port: 50001
+      targetPort: 50001
+    - name: "50002"
+      port: 50002
+      targetPort: 50002
+    - name: "50003"
+      port: 50003
+      targetPort: 50003
+    - name: "50004"
+      port: 50004
+      targetPort: 50004
+    - name: "50005"
+      port: 50005
+      targetPort: 50005
+    - name: "50006"
+      port: 50006
+      targetPort: 50006
+    - name: "50007"
+      port: 50007
+      targetPort: 50007
+    - name: "50008"
+      port: 50008
+      targetPort: 50008
+    - name: "50009"
+      port: 50009
+      targetPort: 50009
+    - name: "50010"
+      port: 50010
+      targetPort: 50010
+    - name: "50011"
+      port: 50011
+      targetPort: 50011
+    - name: "50012"
+      port: 50012
+      targetPort: 50012
+    - name: "50013"
+      port: 50013
+      targetPort: 50013
+    - name: "50014"
+      port: 50014
+      targetPort: 50014
+    - name: "50015"
+      port: 50015
+      targetPort: 50015
+    - name: "50016"
+      port: 50016
+      targetPort: 50016
+    - name: "50017"
+      port: 50017
+      targetPort: 50017
+    - name: "50018"
+      port: 50018
+      targetPort: 50018
+    - name: "50019"
+      port: 50019
+      targetPort: 50019
+    - name: "50020"
+      port: 50020
+      targetPort: 50020
+    - name: "50021"
+      port: 50021
+      targetPort: 50021
+    - name: "50022"
+      port: 50022
+      targetPort: 50022
+    - name: "50023"
+      port: 50023
+      targetPort: 50023
+    - name: "50024"
+      port: 50024
+      targetPort: 50024
+    - name: "50025"
+      port: 50025
+      targetPort: 50025
+    - name: "50026"
+      port: 50026
+      targetPort: 50026
+    - name: "50027"
+      port: 50027
+      targetPort: 50027
+    - name: "50028"
+      port: 50028
+      targetPort: 50028
+    - name: "50029"
+      port: 50029
+      targetPort: 50029
+  selector:
+    io.kompose.service: bambuddy

@@ -1,0 +1,126 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: ./kompose -f docker-compose.yml convert
+    kompose.version: 1.39.0 (f90c0f540)
+  labels:
+    io.kompose.service: bambuddy
+  name: bambuddy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: bambuddy
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: ./kompose -f docker-compose.yml convert
+        kompose.version: 1.39.0 (f90c0f540)
+      labels:
+        io.kompose.service: bambuddy
+    spec:
+      containers:
+        - env:
+            - name: PGID
+              value: "1000"
+            - name: PORT
+              value: "8000"
+            - name: PUID
+              value: "1000"
+            - name: TZ
+              value: Europe/Berlin
+          image: ghcr.io/maziggy/bambuddy:latest
+          name: bambuddy
+          ports:
+            - containerPort: 8000
+              protocol: TCP
+            - containerPort: 3000
+              protocol: TCP
+            - containerPort: 3002
+              protocol: TCP
+            - containerPort: 8883
+              protocol: TCP
+            - containerPort: 990
+              protocol: TCP
+            - containerPort: 6000
+              protocol: TCP
+            - containerPort: 322
+              protocol: TCP
+            - containerPort: 2024
+              protocol: TCP
+            - containerPort: 2025
+              protocol: TCP
+            - containerPort: 2026
+              protocol: TCP
+            - containerPort: 50000
+              protocol: TCP
+            - containerPort: 50001
+              protocol: TCP
+            - containerPort: 50002
+              protocol: TCP
+            - containerPort: 50003
+              protocol: TCP
+            - containerPort: 50004
+              protocol: TCP
+            - containerPort: 50005
+              protocol: TCP
+            - containerPort: 50006
+              protocol: TCP
+            - containerPort: 50007
+              protocol: TCP
+            - containerPort: 50008
+              protocol: TCP
+            - containerPort: 50009
+              protocol: TCP
+            - containerPort: 50010
+              protocol: TCP
+            - containerPort: 50011
+              protocol: TCP
+            - containerPort: 50012
+              protocol: TCP
+            - containerPort: 50013
+              protocol: TCP
+            - containerPort: 50014
+              protocol: TCP
+            - containerPort: 50015
+              protocol: TCP
+            - containerPort: 50016
+              protocol: TCP
+            - containerPort: 50017
+              protocol: TCP
+            - containerPort: 50018
+              protocol: TCP
+            - containerPort: 50019
+              protocol: TCP
+            - containerPort: 50020
+              protocol: TCP
+            - containerPort: 50021
+              protocol: TCP
+            - containerPort: 50022
+              protocol: TCP
+            - containerPort: 50023
+              protocol: TCP
+            - containerPort: 50024
+              protocol: TCP
+            - containerPort: 50025
+              protocol: TCP
+            - containerPort: 50026
+              protocol: TCP
+            - containerPort: 50027
+              protocol: TCP
+            - containerPort: 50028
+              protocol: TCP
+            - containerPort: 50029
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /app/data
+              name: bambuddy-data
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: bambuddy-data
+          persistentVolumeClaim:
+            claimName: bambuddy-data

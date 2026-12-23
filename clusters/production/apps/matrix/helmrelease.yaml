@@ -134,7 +134,7 @@ spec:
               memory: 1000Mi
         client-reader:
           enabled: true
-          replicas: 4
+          replicas: 2
           resources:
             requests:
               memory: 300Mi
@@ -172,7 +172,7 @@ spec:
               memory: 500Mi
         event-creator:
           enabled: true
-          replicas: 1
+          replicas: 2
           resources:
             requests:
               memory: 500Mi
@@ -181,7 +181,7 @@ spec:
               memory: 1G
         event-persister:
           enabled: true
-          replicas: 2
+          replicas: 3
           resources:
             requests:
               memory: 1000Mi
@@ -202,7 +202,7 @@ spec:
             timeoutSeconds: 5
         federation-inbound:
           enabled: true
-          replicas: 3
+          replicas: 2
           resources:
             requests:
               memory: 1000Mi
@@ -223,7 +223,7 @@ spec:
             timeoutSeconds: 5
         federation-reader:
           enabled: true
-          replicas: 4
+          replicas: 2
           resources:
             requests:
               memory: 300Mi
@@ -232,7 +232,7 @@ spec:
               memory: 500Mi
         federation-sender:
           enabled: true
-          replicas: 4
+          replicas: 2
           resources:
             requests:
               memory: 300Mi

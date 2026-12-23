@@ -37,7 +37,7 @@ spec:
     httpRoute:
       enabled: true
       parentRefs:
-        - group: gateway.networking.k8s.io/v1
+        - group: gateway.networking.k8s.io
           kind: ListenerSet
           name: i.as216455.net
           namespace: gateway

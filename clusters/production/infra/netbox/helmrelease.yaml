@@ -3,45 +3,43 @@ kind: HelmRelease
 metadata:
   name: netbox
 spec:
-  releaseName: netbox
-  interval: 24h
   chartRef:
     kind: OCIRepository
     name: netbox
+  interval: 24h
+  releaseName: netbox
   values:
-    superuser:
-      existingSecret: "netbox-superuser"
-
-    postgresql:
-      enabled: false
     externalDatabase:
+      database: app
+      existingSecretKey: password
+      existingSecretName: netbox-database
       host: netbox-rw.cnpg-system
       port: 5432
-      database: app
       username: app
-      existingSecretName: netbox-database
-      existingSecretKey: password
-
-    valkey:
-      enabled: true
-      sentinel:
-        enabled: false
-        primarySet: netbox-kv
-      auth:
-        # Sentinel auth is disabled by default, as Netbox does not support configuring SENTINEL_KWARGS.
-        sentinel: false
-
-    worker:
-      enabled: true
-      ## NOTE: ReadWriteMany PVC(s) are required if replicaCount > 1
-      replicaCount: 1
-
     httpRoute:
       enabled: true
+      hostnames:
+        - netbox.i.as216455.net
       parentRefs:
         - group: gateway.networking.k8s.io
           kind: ListenerSet
           name: i.as216455.net
           namespace: gateway
-      hostnames:
-        - netbox.i.as216455.net
+    postgresql:
+      enabled: false
+    superuser:
+      existingSecret: "netbox-superuser"
+    valkey:
+      auth:
+        auth:
+          existingSecret: netbox-valkey-auth
+          existingSecretPasswordKey: valkey-password
+        sentinel: false
+      enabled: true
+      sentinel:
+        enabled: false
+        primarySet: netbox-kv
+    worker:
+      enabled: true
+      ## NOTE: ReadWriteMany PVC(s) are required if replicaCount > 1
+      replicaCount: 1

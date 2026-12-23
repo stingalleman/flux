@@ -30,6 +30,7 @@ spec:
     superuser:
       existingSecret: "netbox-superuser"
     valkey:
+      architecture: standalone
       auth:
         auth:
           existingSecret: netbox-valkey-auth

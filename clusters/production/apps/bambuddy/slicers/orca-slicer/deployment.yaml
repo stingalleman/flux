@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: orca-slicer-api
-          image: ghcr.io/maziggy/orca-slicer-api:latest@sha256:c83a55265c39140075f79c196f5f7f6ec6ff22509b9201a66a7397cb4db0e82f
+          image: ghcr.io/maziggy/orca-slicer-api:latest@sha256:1d1ea91e976797ab656b0a688b793a81535f88046107b1b63b4781c8365b8c9b
           env:
             - name: NODE_ENV
               value: production

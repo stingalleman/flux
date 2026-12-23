@@ -40,6 +40,4 @@ spec:
         enabled: false
         primarySet: netbox-kv
     worker:
-      enabled: true
-      ## NOTE: ReadWriteMany PVC(s) are required if replicaCount > 1
-      replicaCount: 1
+      enabled: false

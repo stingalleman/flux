@@ -2,7 +2,6 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: netbox
-  namespace: default
 spec:
   releaseName: netbox
   interval: 24h
@@ -22,7 +21,7 @@ spec:
       existingSecretKey: password
 
     valkey:
-      enabled: true
+      enabled: false
       sentinel:
         enabled: false
         primarySet: netbox-kv
@@ -31,7 +30,7 @@ spec:
         sentinel: false
 
     worker:
-      enabled: true
+      enabled: false
       ## NOTE: ReadWriteMany PVC(s) are required if replicaCount > 1
       replicaCount: 1
 

@@ -15,3 +15,18 @@ spec:
     - backendRefs:
         - name: openshell
           port: 8080
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: openshell-streaming
+  namespace: openshell
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: GRPCRoute
+      name: openshell
+  timeout:
+    http:
+      requestTimeout: 0s
+      streamIdleTimeout: 1h

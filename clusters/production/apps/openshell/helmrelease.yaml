@@ -13,11 +13,12 @@ spec:
       disableTls: true
     auth:
       allowUnauthenticatedUsers: false
-    oidc:
-      issuer: http://authentik-server.authentik/application/o/openshell/
-      audience: openshell-cli
-      rolesClaim: groups
-      adminRole: openshell-admin
-      userRole: openshell
+    gatewayConfig:
+      openshell.gateway.oidc:
+        issuer: https://auth.as216455.net/application/o/openshell/
+        audience: openshell-cli
+        roles_claim: groups
+        admin_role: openshell-admin
+        user_role: openshell
     grpcRoute:
       enabled: false

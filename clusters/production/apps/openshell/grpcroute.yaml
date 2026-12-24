@@ -4,11 +4,12 @@ metadata:
   name: openshell
   namespace: openshell
 spec:
-  hostnames: [openshell.i.as216455.net]
+  hostnames:
+    - openshell.i.as216455.net
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: ListenerSet
-      name: i.as216455.net
+      name: openshell.i.as216455.net
       namespace: gateway
   rules:
     - backendRefs:

@@ -1,0 +1,39 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: openshell.i.as216455.net
+  namespace: gateway
+spec:
+  parentRef:
+    name: internal
+    kind: Gateway
+    group: gateway.networking.k8s.io
+  listeners:
+    - name: https
+      hostname: openshell.i.as216455.net
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: i.as216455.net-tls-prod
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels: { kubernetes.io/metadata.name: openshell }
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: openshell-h2
+  namespace: gateway
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: ListenerSet
+      name: openshell.i.as216455.net
+  tls:
+    alpnProtocols:
+      - h2
+      - http/1.1

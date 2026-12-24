@@ -10,7 +10,7 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: inventree
-      version: "0.4.45"
+      version: "0.4.46"
   interval: 24h
   values:
     env:

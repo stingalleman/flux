@@ -72,7 +72,7 @@ spec:
 
     image:
       repository: inventree/inventree
-      tag: "1.7.7@sha256:8903868c3668ffbe0ef98a84ef425cf42700fb00337ba48305f4ebae262be891"
+      tag: "1.7.8@sha256:01d8279b07bf3aa61c9f56f54fbd43f7ea73814ab14185e7ae86c61fcdb0d3f7"
 
     httpRoute:
       enabled: true

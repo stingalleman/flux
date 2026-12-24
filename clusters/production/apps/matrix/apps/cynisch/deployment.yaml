@@ -19,7 +19,7 @@ spec:
         - name: ghcr-login-secret
       containers:
         - name: cynisch
-          image: ghcr.io/maishond/cynisch:latest@sha256:6bdbbccea77882ccce07201bd059576b96d7326f39e83abe2e6c350962d3ea17
+          image: ghcr.io/maishond/cynisch:latest@sha256:143eee5e14ba3d980ec5e15b7448a3bee3f6501e3aefd2f6bbaa88429d7558ce
           ports:
             - containerPort: 80
               name: http

@@ -8,3 +8,4 @@ spec:
   url: oci://quay.io/ai-openshell/charts/console
   ref:
     tag: 0.1.6
+    digest: sha256:6bae9877563b435970c43ed057fdd3822b2f65ecf3e87e1fa1f4847c05cf2253

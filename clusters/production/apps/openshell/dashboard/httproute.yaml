@@ -1,0 +1,36 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openshell-dashboard
+  namespace: openshell
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: ListenerSet
+      name: i.as216455.net
+      namespace: gateway
+  hostnames:
+    - "openshell-dashboard.i.as216455.net"
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: openshell-dashboard
+          port: 4180
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: openshell-dashboard-streaming
+  namespace: openshell
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: openshell-dashboard
+  timeout:
+    http:
+      requestTimeout: 0s
+      streamIdleTimeout: 1h

@@ -1,0 +1,10 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: openshell-dashboard
+  namespace: openshell
+spec:
+  interval: 10m
+  url: oci://quay.io/ai-openshell/charts/console
+  ref:
+    tag: 0.1.6

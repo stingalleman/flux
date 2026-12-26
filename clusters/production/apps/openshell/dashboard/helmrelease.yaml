@@ -1,0 +1,38 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openshell-dashboard
+  namespace: openshell
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: openshell-dashboard
+  interval: 24h
+  values:
+    fullnameOverride: openshell-dashboard
+    gateway:
+      url: http://openshell.openshell.svc.cluster.local:8080
+      tls:
+        enabled: false
+      caSecretName: ""
+    oidc:
+      issuer: https://auth.as216455.net/application/o/openshell/
+      clientId: openshell-cli
+      existingSecret: openshell-dashboard-oidc
+      redirectURL: https://openshell-dashboard.i.as216455.net/oauth2/callback
+      scope: openid email profile offline_access
+      codeChallengeMethod: S256
+      adminRole: openshell-admin
+      userRole: openshell
+      allowedGroups:
+        - openshell
+        - openshell-admin
+    authProxy:
+      extraArgs:
+        # Authentik's default email scope always sends email_verified: false
+        - --insecure-oidc-allow-unverified-email=true
+    networkPolicy:
+      ingressNamespace: envoy-gateway-system
+    # The chart's own HTTPRoute can't attach to a ListenerSet, see httproute.yaml
+    httpRoute:
+      enabled: false

@@ -11,7 +11,7 @@ spec:
         kind: HelmRepository
         name: firefly
         namespace: flux-system
-      version: "1.10.2"
+      version: "1.10.3"
   interval: 24h
   values:
     image:

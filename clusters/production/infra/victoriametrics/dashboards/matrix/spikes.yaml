@@ -1,0 +1,5141 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  labels:
+    grafana_dashboard: "1"
+  name: matrix-spikes-dashboard
+  namespace: victoriametrics
+data:
+  matrix-spikes.json: |
+    {
+      "apiVersion": "dashboard.grafana.app/v2",
+      "kind": "Dashboard",
+      "metadata": {
+        "name": "matrix-send-spikes",
+        "generation": 1,
+        "creationTimestamp": "2026-12-23T20:27:02Z",
+        "labels": {},
+        "annotations": {}
+      },
+      "spec": {
+        "annotations": [
+          {
+            "kind": "AnnotationQuery",
+            "spec": {
+              "query": {
+                "kind": "DataQuery",
+                "group": "grafana",
+                "version": "v0",
+                "spec": {},
+                "labels": {
+                  "grafana.app/export-label": "grafana-1"
+                }
+              },
+              "enable": true,
+              "hide": true,
+              "iconColor": "rgba(0, 211, 255, 1)",
+              "name": "Annotations & Alerts",
+              "builtIn": true,
+              "legacyOptions": {
+                "type": "dashboard"
+              }
+            }
+          },
+          {
+            "kind": "AnnotationQuery",
+            "spec": {
+              "query": {
+                "kind": "DataQuery",
+                "group": "prometheus",
+                "version": "v0",
+                "datasource": {
+                  "name": "${ds}"
+                },
+                "spec": {},
+                "labels": {
+                  "grafana.app/export-label": "prometheus-1",
+                  "grafana.app/export-datasource-name": "${ds}"
+                }
+              },
+              "enable": true,
+              "hide": false,
+              "iconColor": "red",
+              "name": "Slow sends",
+              "legacyOptions": {
+                "expr": "sum(increase(synapse_http_server_response_time_seconds_count{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\"}[1m])) - sum(increase(synapse_http_server_response_time_seconds_bucket{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\",le=\"$spike\"}[1m])) > 0.01",
+                "step": "30s",
+                "tagKeys": "",
+                "textFormat": "",
+                "titleFormat": "At least one send took longer than $spike s",
+                "useValueForTime": false
+              }
+            }
+          },
+          {
+            "kind": "AnnotationQuery",
+            "spec": {
+              "query": {
+                "kind": "DataQuery",
+                "group": "prometheus",
+                "version": "v0",
+                "datasource": {
+                  "name": "${ds}"
+                },
+                "spec": {},
+                "labels": {
+                  "grafana.app/export-label": "prometheus-1",
+                  "grafana.app/export-datasource-name": "${ds}"
+                }
+              },
+              "enable": true,
+              "hide": false,
+              "iconColor": "orange",
+              "name": "Synapse restarts",
+              "legacyOptions": {
+                "expr": "changes(kube_pod_container_status_restarts_total{namespace=\"$ns\",pod=~\"$release-synapse-.*\",container=\"synapse\"}[1m]) > 0",
+                "step": "30s",
+                "tagKeys": "",
+                "textFormat": "",
+                "titleFormat": "Restart: {{pod}}",
+                "useValueForTime": false
+              }
+            }
+          },
+          {
+            "kind": "AnnotationQuery",
+            "spec": {
+              "query": {
+                "kind": "DataQuery",
+                "group": "prometheus",
+                "version": "v0",
+                "datasource": {
+                  "name": "${ds}"
+                },
+                "spec": {},
+                "labels": {
+                  "grafana.app/export-label": "prometheus-1",
+                  "grafana.app/export-datasource-name": "${ds}"
+                }
+              },
+              "enable": false,
+              "hide": false,
+              "iconColor": "blue",
+              "name": "Checkpoints",
+              "legacyOptions": {
+                "expr": "max(changes(cnpg_pg_stat_checkpointer_checkpoints_req{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[1m]) + changes(cnpg_pg_stat_checkpointer_checkpoints_timed{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[1m]) or changes(cnpg_pg_stat_bgwriter_checkpoints_req{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[1m]) + changes(cnpg_pg_stat_bgwriter_checkpoints_timed{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[1m])) > 0",
+                "step": "30s",
+                "tagKeys": "",
+                "textFormat": "",
+                "titleFormat": "Postgres checkpoint",
+                "useValueForTime": false
+              }
+            }
+          }
+        ],
+        "cursorSync": "Crosshair",
+        "description": "Find out what else happens when Synapse message sends are slow.",
+        "editable": true,
+        "elements": {
+          "panel-1": {
+            "kind": "Panel",
+            "spec": {
+              "id": 1,
+              "title": "Send latency p99 (5 min)",
+              "description": "99% of message sends finished faster than this. The histogram stops at 10 s, so 10 s means \"10 s or more\".",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "histogram_quantile(0.99, sum by (le) (rate(synapse_http_server_response_time_seconds_bucket{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\"}[5m])))",
+                            "instant": true,
+                            "interval": "30s",
+                            "legendFormat": "",
+                            "range": false
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "stat",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "colorMode": "value",
+                    "graphMode": "none",
+                    "justifyMode": "auto",
+                    "orientation": "auto",
+                    "reduceOptions": {
+                      "calcs": [
+                        "lastNotNull"
+                      ],
+                      "fields": "",
+                      "values": false
+                    },
+                    "textMode": "value"
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "s",
+                      "decimals": 2,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "text"
+                          },
+                          {
+                            "value": 0.5,
+                            "color": "orange"
+                          },
+                          {
+                            "value": 2,
+                            "color": "red"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "thresholds"
+                      },
+                      "noValue": "No data"
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-10": {
+            "kind": "Panel",
+            "spec": {
+              "id": 10,
+              "title": "Sends per second",
+              "description": "\"Slow sends\" took longer than the \"Slow send\" limit. If they rise together with all sends, load is part of the cause.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum(rate(synapse_http_server_response_time_seconds_count{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\"}[$__rate_interval]))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "all sends",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    },
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum(rate(synapse_http_server_response_time_seconds_count{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\"}[$__rate_interval])) - sum(rate(synapse_http_server_response_time_seconds_bucket{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\",le=\"$spike\"}[$__rate_interval]))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "slow sends",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "B",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "reqps",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "all sends"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "slow sends"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-12": {
+            "kind": "Panel",
+            "spec": {
+              "id": 12,
+              "title": "Longest event loop stall: send path",
+              "description": "The longest time the process was too busy to handle anything else, rounded up to 0.5, 1, 2 or 5 s (5 s means \"5 s or more\"). Worst replica per worker. If it jumps during a send spike, that worker is the bottleneck.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max by (worker) (label_replace(histogram_quantile(1, sum by (le, pod) (rate(python_twisted_reactor_tick_time_bucket{namespace=\"$ns\",pod=~\"$release-synapse-(event-creator|event-persist|main)-[0-9]+\"}[$__rate_interval]))), \"worker\", \"$1\", \"pod\", \"$release-synapse-(.*)-[0-9]+\"))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{worker}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "s",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "event-creator"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "event-persist"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "main"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#00a888",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-13": {
+            "kind": "Panel",
+            "spec": {
+              "id": 13,
+              "title": "CPU per process: send path",
+              "description": "Each Synapse process can use about one core, so a line near the dashed mark is saturated. Worst replica per worker.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max by (worker) (label_replace(rate(process_cpu_seconds_total{namespace=\"$ns\",pod=~\"$release-synapse-(event-creator|event-persist|main)-[0-9]+\"}[$__rate_interval]), \"worker\", \"$1\", \"pod\", \"$release-synapse-(.*)-[0-9]+\"))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{worker}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "none",
+                      "decimals": 2,
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          },
+                          {
+                            "value": 0.9,
+                            "color": "red"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "dashed"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "event-creator"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "event-persist"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "main"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#00a888",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-14": {
+            "kind": "Panel",
+            "spec": {
+              "id": 14,
+              "title": "Longest event loop stall: other workers",
+              "description": "The five worst of the remaining worker types, measured the same way.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "topk(5, max by (worker) (label_replace(histogram_quantile(1, sum by (le, pod) (rate(python_twisted_reactor_tick_time_bucket{namespace=\"$ns\",pod=~\"$release-synapse-.*\",pod!~\"$release-synapse-(event-creator|event-persist|main)-[0-9]+\"}[$__rate_interval]))), \"worker\", \"$1\", \"pod\", \"$release-synapse-(.*)-[0-9]+\")))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{worker}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "s",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-15": {
+            "kind": "Panel",
+            "spec": {
+              "id": 15,
+              "title": "Memory used, % of limit",
+              "description": "The five fullest Synapse pods. At 100% the pod is killed (OOMKilled) and restarts with cold caches.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "topk(5, max by (pod) (container_memory_working_set_bytes{namespace=\"$ns\",pod=~\"$release-synapse-.*\",container=\"synapse\"}) / max by (pod) (kube_pod_container_resource_limits{namespace=\"$ns\",pod=~\"$release-synapse-.*\",container=\"synapse\",resource=\"memory\"}))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{pod}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "percentunit",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          },
+                          {
+                            "value": 0.9,
+                            "color": "red"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "dashed"
+                        }
+                      }
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-16": {
+            "kind": "Panel",
+            "spec": {
+              "id": 16,
+              "title": "Garbage collection: send path",
+              "description": "Share of time spent on Python garbage collection. Usually a symptom, not the cause.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max by (worker) (label_replace(sum by (pod) (rate(python_gc_time_sum{namespace=\"$ns\",pod=~\"$release-synapse-(event-creator|event-persist|main)-[0-9]+\"}[$__rate_interval])), \"worker\", \"$1\", \"pod\", \"$release-synapse-(.*)-[0-9]+\"))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{worker}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "percentunit",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "event-creator"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "event-persist"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "main"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#00a888",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-18": {
+            "kind": "Panel",
+            "spec": {
+              "id": 18,
+              "title": "Wait for Synapse's own pool, p99",
+              "description": "Time until a free connection in the process's own pool (cp_max). Worst replica per worker.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max by (worker) (label_replace(histogram_quantile(0.99, sum by (le, pod) (rate(synapse_storage_schedule_time_bucket{namespace=\"$ns\",pod=~\"$release-synapse-(event-creator|event-persist|main)-[0-9]+\"}[$__rate_interval]))), \"worker\", \"$1\", \"pod\", \"$release-synapse-(.*)-[0-9]+\"))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{worker}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "s",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "event-creator"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "event-persist"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "main"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#00a888",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-19": {
+            "kind": "Panel",
+            "spec": {
+              "id": 19,
+              "title": "Clients queued at the Pooler",
+              "description": "Average number of waiting clients, from a running total, so it also catches queues between scrapes.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum by (pod) (rate(cnpg_pgbouncer_stats_total_wait_time{namespace=\"$db_ns\",pod=~\"$pooler-.*\",database=\"synapse\"}[$__rate_interval])) / 1e6",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{pod}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-2": {
+            "kind": "Panel",
+            "spec": {
+              "id": 2,
+              "title": "Sends slower than $spike s",
+              "description": "Count over the selected time range. Change the limit with the \"Slow send\" setting at the top.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum(increase(synapse_http_server_response_time_seconds_count{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\"}[$__range])) - sum(increase(synapse_http_server_response_time_seconds_bucket{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\",le=\"$spike\"}[$__range]))",
+                            "instant": true,
+                            "interval": "30s",
+                            "legendFormat": "",
+                            "range": false
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "stat",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "colorMode": "value",
+                    "graphMode": "none",
+                    "justifyMode": "auto",
+                    "orientation": "auto",
+                    "reduceOptions": {
+                      "calcs": [
+                        "lastNotNull"
+                      ],
+                      "fields": "",
+                      "values": false
+                    },
+                    "textMode": "value"
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "decimals": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "text"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "thresholds"
+                      },
+                      "noValue": "No data"
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-20": {
+            "kind": "Panel",
+            "spec": {
+              "id": 20,
+              "title": "Pooler connections in use",
+              "description": "Postgres connections busy per Pooler pod. The dashed line is default_pool_size (10). At the line, new queries must wait.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum by (pod) (cnpg_pgbouncer_pools_sv_active{namespace=\"$db_ns\",pod=~\"$pooler-.*\",database=\"synapse\"})",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{pod}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          },
+                          {
+                            "value": 10,
+                            "color": "red"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "dashed"
+                        }
+                      }
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-22": {
+            "kind": "Panel",
+            "spec": {
+              "id": 22,
+              "title": "Longest transaction by state",
+              "description": "\"active\" means Postgres is working or waiting for disk or a lock. \"idle in transaction\" means Synapse opened it and is not finishing it.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max by (state) (cnpg_backends_max_tx_duration_seconds{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\",datname=\"synapse\",state=~\"active|idle in transaction.*\"})",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{state}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "s",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "active"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "idle in transaction"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "idle in transaction (aborted)"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e24d8b",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-23": {
+            "kind": "Panel",
+            "spec": {
+              "id": 23,
+              "title": "Longest transaction by Synapse pod",
+              "description": "Synapse sends its pod name as application_name, so this shows which pod holds the transaction.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "topk(5, max by (application_name) (cnpg_backends_max_tx_duration_seconds{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\",datname=\"synapse\",state=~\"active|idle in transaction.*\"}))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{application_name}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "s",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-24": {
+            "kind": "Panel",
+            "spec": {
+              "id": 24,
+              "title": "Database time by transaction type",
+              "description": "Average number of transactions of each type running at once: the eight busiest. The name tells you what Synapse was doing, e.g. persist_events or a purge.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "topk(8, sum by (desc) (rate(synapse_storage_transaction_time_sum_total{namespace=\"$ns\",pod=~\"$release-synapse-.*\"}[$__rate_interval])))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{desc}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-25": {
+            "kind": "Panel",
+            "spec": {
+              "id": 25,
+              "title": "Connections by state",
+              "description": "Compare the total with max_connections (300).",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum by (state) (cnpg_backends_total{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\",datname=\"synapse\"})",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{state}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "active"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "idle in transaction"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "idle in transaction (aborted)"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e24d8b",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "idle"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#00a888",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-26": {
+            "kind": "Panel",
+            "spec": {
+              "id": 26,
+              "title": "Lock waits",
+              "description": "Lock waits between transactions. Should be 0.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max(cnpg_backends_waiting_total{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"})",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "waiting on a lock",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "waiting on a lock"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-27": {
+            "kind": "Panel",
+            "spec": {
+              "id": 27,
+              "title": "Checkpoints per hour",
+              "description": "\"Requested\" usually means max_wal_size was reached. If these line up with spikes, raise it.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "3600 * (max(rate(cnpg_pg_stat_checkpointer_checkpoints_req{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[$__rate_interval])) or max(rate(cnpg_pg_stat_bgwriter_checkpoints_req{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[$__rate_interval])))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "requested",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    },
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "3600 * (max(rate(cnpg_pg_stat_checkpointer_checkpoints_timed{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[$__rate_interval])) or max(rate(cnpg_pg_stat_bgwriter_checkpoints_timed{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[$__rate_interval])))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "scheduled",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "B",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "decimals": 1,
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "requested"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "scheduled"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-28": {
+            "kind": "Panel",
+            "spec": {
+              "id": 28,
+              "title": "Checkpoint disk time",
+              "description": "Share of time spent writing and syncing. High sync time points at slow Ceph storage.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "(max(rate(cnpg_pg_stat_checkpointer_write_time{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[$__rate_interval])) or max(rate(cnpg_pg_stat_bgwriter_checkpoint_write_time{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[$__rate_interval]))) / 1000",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "write",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    },
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "(max(rate(cnpg_pg_stat_checkpointer_sync_time{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[$__rate_interval])) or max(rate(cnpg_pg_stat_bgwriter_checkpoint_sync_time{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\"}[$__rate_interval]))) / 1000",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "sync",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "B",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "percentunit",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "write"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "sync"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-29": {
+            "kind": "Panel",
+            "spec": {
+              "id": 29,
+              "title": "Time spent on disk reads and writes",
+              "description": "Average number of connections waiting on data-file I/O. Stays at 0 until track_io_timing is on.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max(rate(cnpg_pg_stat_database_blk_read_time{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\",datname=\"synapse\"}[$__rate_interval])) / 1000",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "read",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    },
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max(rate(cnpg_pg_stat_database_blk_write_time{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\",datname=\"synapse\"}[$__rate_interval])) / 1000",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "write",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "B",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "read"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "write"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-3": {
+            "kind": "Panel",
+            "spec": {
+              "id": 3,
+              "title": "Longest DB transaction now",
+              "description": "Oldest open transaction in the synapse database.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max(cnpg_backends_max_tx_duration_seconds{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\",datname=\"synapse\",state=~\"active|idle in transaction.*\"})",
+                            "instant": true,
+                            "interval": "30s",
+                            "legendFormat": "",
+                            "range": false
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "stat",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "colorMode": "value",
+                    "graphMode": "none",
+                    "justifyMode": "auto",
+                    "orientation": "auto",
+                    "reduceOptions": {
+                      "calcs": [
+                        "lastNotNull"
+                      ],
+                      "fields": "",
+                      "values": false
+                    },
+                    "textMode": "value"
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "s",
+                      "decimals": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "text"
+                          },
+                          {
+                            "value": 30,
+                            "color": "orange"
+                          },
+                          {
+                            "value": 300,
+                            "color": "red"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "thresholds"
+                      },
+                      "noValue": "No data"
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-30": {
+            "kind": "Panel",
+            "spec": {
+              "id": 30,
+              "title": "Postgres CPU throttling",
+              "description": "Share of time slots in which Kubernetes held Postgres back at its CPU limit.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum by (pod) (rate(container_cpu_cfs_throttled_periods_total{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\",container=\"postgres\"}[$__rate_interval])) / sum by (pod) (rate(container_cpu_cfs_periods_total{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\",container=\"postgres\"}[$__rate_interval]))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{pod}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "percentunit",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-31": {
+            "kind": "Panel",
+            "spec": {
+              "id": 31,
+              "title": "Postgres memory, % of limit",
+              "description": "Includes active page cache, so high is not always bad. Watch for sudden drops, which mean a restart.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max by (pod) (container_memory_working_set_bytes{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\",container=\"postgres\"}) / max by (pod) (kube_pod_container_resource_limits{namespace=\"$db_ns\",pod=~\"$cluster-[0-9]+\",container=\"postgres\",resource=\"memory\"})",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{pod}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "percentunit",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          },
+                          {
+                            "value": 0.9,
+                            "color": "red"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "dashed"
+                        }
+                      }
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-33": {
+            "kind": "Panel",
+            "spec": {
+              "id": 33,
+              "title": "State resolutions while saving events",
+              "description": "Expensive work caused by branches in a room's history.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum(rate(synapse_storage_events_state_resolutions_during_persistence_total{namespace=\"$ns\",pod=~\"$release-synapse-.*\"}[$__rate_interval])) or 0 * sum(rate(synapse_storage_events_persisted_events_total{namespace=\"$ns\",pod=~\"$release-synapse-.*\"}[$__rate_interval]))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "resolutions",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "ops",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "resolutions"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-34": {
+            "kind": "Panel",
+            "spec": {
+              "id": 34,
+              "title": "Forward extremities, p99",
+              "description": "Open branches in rooms that received events. Above 10 (dashed), look for the room.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "histogram_quantile(0.99, sum by (le) (rate(synapse_storage_events_forward_extremities_persisted_bucket{namespace=\"$ns\",pod=~\"$release-synapse-.*\"}[$__rate_interval])))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "p99",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          },
+                          {
+                            "value": 10,
+                            "color": "red"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "dashed"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "p99"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-35": {
+            "kind": "Panel",
+            "spec": {
+              "id": 35,
+              "title": "Events per second",
+              "description": "A burst of incoming federation events can crowd out local sends.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum(rate(synapse_federation_server_received_pdus_total{namespace=\"$ns\",pod=~\"$release-synapse-.*\"}[$__rate_interval])) or 0 * sum(rate(synapse_storage_events_persisted_events_total{namespace=\"$ns\",pod=~\"$release-synapse-.*\"}[$__rate_interval]))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "received from other servers",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    },
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum(rate(synapse_storage_events_persisted_events_total{namespace=\"$ns\",pod=~\"$release-synapse-.*\"}[$__rate_interval]))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "saved to the database",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "B",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "ops",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "received from other servers"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "saved to the database"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-37": {
+            "kind": "Panel",
+            "spec": {
+              "id": 37,
+              "title": "Requests queued in HAProxy",
+              "description": "Requests held back because a worker has too many open already.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum by (proxy) (haproxy_backend_current_queue{namespace=\"$ns\",proxy=~\"synapse-(event-creator|main)\"})",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{proxy}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "synapse-event-creator"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "synapse-main"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#00a888",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-38": {
+            "kind": "Panel",
+            "spec": {
+              "id": 38,
+              "title": "Average time in the HAProxy queue",
+              "description": "Average over the last 1024 requests, so it reacts slowly.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max by (proxy) (haproxy_backend_queue_time_average_seconds{namespace=\"$ns\",proxy=~\"synapse-(event-creator|main)\"})",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{proxy}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "s",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "synapse-event-creator"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "synapse-main"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#00a888",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-39": {
+            "kind": "Panel",
+            "spec": {
+              "id": 39,
+              "title": "Server errors from HAProxy",
+              "description": "5xx responses per second.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum by (proxy) (rate(haproxy_backend_http_responses_total{namespace=\"$ns\",proxy=~\"synapse-(event-creator|main)\",code=\"5xx\"}[$__rate_interval]))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "{{proxy}}",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "reqps",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "synapse-event-creator"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "synapse-main"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#00a888",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-4": {
+            "kind": "Panel",
+            "spec": {
+              "id": 4,
+              "title": "Clients queued at Pooler (5 min)",
+              "description": "Average number of connections waiting for a Postgres slot, across all Pooler pods.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum(rate(cnpg_pgbouncer_stats_total_wait_time{namespace=\"$db_ns\",pod=~\"$pooler-.*\",database=\"synapse\"}[5m])) / 1e6",
+                            "instant": true,
+                            "interval": "30s",
+                            "legendFormat": "",
+                            "range": false
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "stat",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "colorMode": "value",
+                    "graphMode": "none",
+                    "justifyMode": "auto",
+                    "orientation": "auto",
+                    "reduceOptions": {
+                      "calcs": [
+                        "lastNotNull"
+                      ],
+                      "fields": "",
+                      "values": false
+                    },
+                    "textMode": "value"
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "decimals": 2,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "text"
+                          },
+                          {
+                            "value": 0.5,
+                            "color": "orange"
+                          },
+                          {
+                            "value": 2,
+                            "color": "red"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "thresholds"
+                      },
+                      "noValue": "No data"
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-5": {
+            "kind": "Panel",
+            "spec": {
+              "id": 5,
+              "title": "Synapse restarts",
+              "description": "Container restarts over the selected time range.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=\"$ns\",pod=~\"$release-synapse-.*\",container=\"synapse\"}[$__range]))",
+                            "instant": true,
+                            "interval": "30s",
+                            "legendFormat": "",
+                            "range": false
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "stat",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "colorMode": "value",
+                    "graphMode": "none",
+                    "justifyMode": "auto",
+                    "orientation": "auto",
+                    "reduceOptions": {
+                      "calcs": [
+                        "lastNotNull"
+                      ],
+                      "fields": "",
+                      "values": false
+                    },
+                    "textMode": "value"
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "short",
+                      "decimals": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "text"
+                          },
+                          {
+                            "value": 1,
+                            "color": "orange"
+                          },
+                          {
+                            "value": 5,
+                            "color": "red"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "thresholds"
+                      },
+                      "noValue": "No data"
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-6": {
+            "kind": "Panel",
+            "spec": {
+              "id": 6,
+              "title": "Messages sent per second",
+              "description": "Successful and failed sends over 5 minutes, without rate-limited ones.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "sum(rate(synapse_http_server_response_time_seconds_count{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\"}[5m]))",
+                            "instant": true,
+                            "interval": "30s",
+                            "legendFormat": "",
+                            "range": false
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "stat",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "colorMode": "value",
+                    "graphMode": "none",
+                    "justifyMode": "auto",
+                    "orientation": "auto",
+                    "reduceOptions": {
+                      "calcs": [
+                        "lastNotNull"
+                      ],
+                      "fields": "",
+                      "values": false
+                    },
+                    "textMode": "value"
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "reqps",
+                      "decimals": 2,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "text"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "thresholds"
+                      },
+                      "noValue": "No data"
+                    },
+                    "overrides": []
+                  }
+                }
+              }
+            }
+          },
+          "panel-8": {
+            "kind": "Panel",
+            "spec": {
+              "id": 8,
+              "title": "Message send latency (measured by Synapse)",
+              "description": "Red shading on every graph marks times with at least one send above the \"Slow send\" limit. \"Slowest\" is rounded up to the next histogram step; 10 s means \"10 s or more\". Synapse only starts timing once it reads a request, so time spent waiting for a blocked process is missing here. The graph on the right includes it.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "histogram_quantile(1, sum by (le) (rate(synapse_http_server_response_time_seconds_bucket{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\"}[$__rate_interval])))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "slowest",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    },
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "histogram_quantile(0.95, sum by (le) (rate(synapse_http_server_response_time_seconds_bucket{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\"}[$__rate_interval])))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "p95",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "B",
+                        "hidden": false
+                      }
+                    },
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "histogram_quantile(0.5, sum by (le) (rate(synapse_http_server_response_time_seconds_bucket{namespace=\"$ns\",servlet=\"RoomSendEventRestServlet\",code!=\"429\"}[$__rate_interval])))",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "p50",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "C",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "s",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "slowest"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "p95"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#e76624",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "p50"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#00a888",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "panel-9": {
+            "kind": "Panel",
+            "spec": {
+              "id": 9,
+              "title": "Slowest request seen by HAProxy",
+              "description": "Closest to what users feel: includes waiting for a blocked worker. Covers sends, joins and profile changes. It is the maximum of the last 1024 requests, so a spike shows as a step that stays up for a while; look at where the step starts.",
+              "links": [],
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "query": {
+                          "kind": "DataQuery",
+                          "group": "prometheus",
+                          "version": "v0",
+                          "datasource": {
+                            "name": "${ds}"
+                          },
+                          "spec": {
+                            "editorMode": "code",
+                            "expr": "max(haproxy_backend_max_total_time_seconds{namespace=\"$ns\",proxy=\"synapse-event-creator\"})",
+                            "instant": false,
+                            "interval": "30s",
+                            "legendFormat": "slowest of last 1024",
+                            "range": true
+                          },
+                          "labels": {
+                            "grafana.app/export-label": "prometheus-1",
+                            "grafana.app/export-datasource-name": "${ds}"
+                          }
+                        },
+                        "refId": "A",
+                        "hidden": false
+                      }
+                    }
+                  ],
+                  "transformations": [],
+                  "queryOptions": {}
+                }
+              },
+              "vizConfig": {
+                "kind": "VizConfig",
+                "group": "timeseries",
+                "version": "",
+                "spec": {
+                  "options": {
+                    "legend": {
+                      "calcs": [
+                        "max",
+                        "lastNotNull"
+                      ],
+                      "displayMode": "table",
+                      "placement": "bottom",
+                      "showLegend": true
+                    },
+                    "tooltip": {
+                      "mode": "multi",
+                      "sort": "desc"
+                    }
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "unit": "s",
+                      "min": 0,
+                      "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                          {
+                            "value": null,
+                            "color": "transparent"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "mode": "palette-classic-by-name"
+                      },
+                      "custom": {
+                        "axisBorderShow": false,
+                        "axisPlacement": "auto",
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "lineInterpolation": "linear",
+                        "lineWidth": 2,
+                        "pointSize": 4,
+                        "scaleDistribution": {
+                          "type": "linear"
+                        },
+                        "showPoints": "auto",
+                        "spanNulls": false,
+                        "stacking": {
+                          "group": "A",
+                          "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                          "mode": "off"
+                        }
+                      }
+                    },
+                    "overrides": [
+                      {
+                        "matcher": {
+                          "id": "byName",
+                          "options": "slowest of last 1024"
+                        },
+                        "properties": [
+                          {
+                            "id": "color",
+                            "value": {
+                              "fixedColor": "#338ced",
+                              "mode": "fixed"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "layout": {
+          "kind": "RowsLayout",
+          "spec": {
+            "rows": [
+              {
+                "kind": "RowsLayoutRow",
+                "spec": {
+                  "title": "",
+                  "collapse": false,
+                  "hideHeader": true,
+                  "layout": {
+                    "kind": "GridLayout",
+                    "spec": {
+                      "items": [
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 0,
+                            "y": 0,
+                            "width": 4,
+                            "height": 4,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-1"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 4,
+                            "y": 0,
+                            "width": 4,
+                            "height": 4,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-2"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 8,
+                            "y": 0,
+                            "width": 4,
+                            "height": 4,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-3"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 12,
+                            "y": 0,
+                            "width": 4,
+                            "height": 4,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-4"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 16,
+                            "y": 0,
+                            "width": 4,
+                            "height": 4,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-5"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 20,
+                            "y": 0,
+                            "width": 4,
+                            "height": 4,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-6"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "RowsLayoutRow",
+                "spec": {
+                  "title": "1. When do sends spike?",
+                  "collapse": false,
+                  "layout": {
+                    "kind": "GridLayout",
+                    "spec": {
+                      "items": [
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 0,
+                            "y": 0,
+                            "width": 10,
+                            "height": 9,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-8"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 10,
+                            "y": 0,
+                            "width": 8,
+                            "height": 9,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-9"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 18,
+                            "y": 0,
+                            "width": 6,
+                            "height": 9,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-10"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "RowsLayoutRow",
+                "spec": {
+                  "title": "2. Is a Synapse process blocked?",
+                  "collapse": false,
+                  "layout": {
+                    "kind": "GridLayout",
+                    "spec": {
+                      "items": [
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 0,
+                            "y": 0,
+                            "width": 12,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-12"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 12,
+                            "y": 0,
+                            "width": 12,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-13"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 0,
+                            "y": 8,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-14"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 8,
+                            "y": 8,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-15"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 16,
+                            "y": 8,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-16"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "RowsLayoutRow",
+                "spec": {
+                  "title": "3. Are requests waiting for a database connection?",
+                  "collapse": false,
+                  "layout": {
+                    "kind": "GridLayout",
+                    "spec": {
+                      "items": [
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 0,
+                            "y": 0,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-18"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 8,
+                            "y": 0,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-19"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 16,
+                            "y": 0,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-20"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "RowsLayoutRow",
+                "spec": {
+                  "title": "4. Is Postgres slow?",
+                  "collapse": false,
+                  "layout": {
+                    "kind": "GridLayout",
+                    "spec": {
+                      "items": [
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 0,
+                            "y": 0,
+                            "width": 12,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-22"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 12,
+                            "y": 0,
+                            "width": 12,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-23"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 0,
+                            "y": 8,
+                            "width": 12,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-24"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 12,
+                            "y": 8,
+                            "width": 6,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-25"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 18,
+                            "y": 8,
+                            "width": 6,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-26"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 0,
+                            "y": 16,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-27"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 8,
+                            "y": 16,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-28"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 16,
+                            "y": 16,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-29"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 0,
+                            "y": 24,
+                            "width": 12,
+                            "height": 7,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-30"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 12,
+                            "y": 24,
+                            "width": 12,
+                            "height": 7,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-31"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "RowsLayoutRow",
+                "spec": {
+                  "title": "5. Rooms and federation",
+                  "collapse": false,
+                  "layout": {
+                    "kind": "GridLayout",
+                    "spec": {
+                      "items": [
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 0,
+                            "y": 0,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-33"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 8,
+                            "y": 0,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-34"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 16,
+                            "y": 0,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-35"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "RowsLayoutRow",
+                "spec": {
+                  "title": "6. Is the delay before Synapse? (HAProxy)",
+                  "collapse": false,
+                  "layout": {
+                    "kind": "GridLayout",
+                    "spec": {
+                      "items": [
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 0,
+                            "y": 0,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-37"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 8,
+                            "y": 0,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-38"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "GridLayoutItem",
+                          "spec": {
+                            "x": 16,
+                            "y": 0,
+                            "width": 8,
+                            "height": 8,
+                            "element": {
+                              "kind": "ElementReference",
+                              "name": "panel-39"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "links": [],
+        "liveNow": false,
+        "preload": false,
+        "tags": [
+          "matrix",
+          "synapse",
+          "cnpg"
+        ],
+        "timeSettings": {
+          "timezone": "browser",
+          "from": "now-6h",
+          "to": "now",
+          "autoRefresh": "30s",
+          "autoRefreshIntervals": [
+            "5s",
+            "10s",
+            "30s",
+            "1m",
+            "5m",
+            "15m",
+            "30m",
+            "1h",
+            "2h",
+            "1d"
+          ],
+          "hideTimepicker": false,
+          "fiscalYearStartMonth": 0
+        },
+        "title": "Matrix: message send spikes",
+        "variables": [
+          {
+            "kind": "DatasourceVariable",
+            "spec": {
+              "name": "ds",
+              "pluginId": "prometheus",
+              "refresh": "onDashboardLoad",
+              "regex": "",
+              "current": {
+                "text": "",
+                "value": ""
+              },
+              "options": [],
+              "multi": false,
+              "includeAll": false,
+              "label": "Data source",
+              "hide": "dontHide",
+              "skipUrlSync": false,
+              "allowCustomValue": true
+            }
+          },
+          {
+            "kind": "CustomVariable",
+            "spec": {
+              "name": "spike",
+              "query": "0.5,1.0,2.5,5.0",
+              "current": {
+                "text": "1.0",
+                "value": "1.0"
+              },
+              "options": [
+                {
+                  "selected": false,
+                  "text": "0.5",
+                  "value": "0.5"
+                },
+                {
+                  "selected": true,
+                  "text": "1.0",
+                  "value": "1.0"
+                },
+                {
+                  "selected": false,
+                  "text": "2.5",
+                  "value": "2.5"
+                },
+                {
+                  "selected": false,
+                  "text": "5.0",
+                  "value": "5.0"
+                }
+              ],
+              "multi": false,
+              "includeAll": false,
+              "label": "Slow send (s)",
+              "hide": "dontHide",
+              "skipUrlSync": false,
+              "allowCustomValue": true
+            }
+          },
+          {
+            "kind": "TextVariable",
+            "spec": {
+              "name": "ns",
+              "current": {
+                "text": "matrix",
+                "value": "matrix"
+              },
+              "query": "matrix",
+              "label": "Matrix namespace",
+              "hide": "dontHide",
+              "skipUrlSync": false
+            }
+          },
+          {
+            "kind": "TextVariable",
+            "spec": {
+              "name": "release",
+              "current": {
+                "text": "matrix-stack",
+                "value": "matrix-stack"
+              },
+              "query": "matrix-stack",
+              "label": "Helm release",
+              "hide": "dontHide",
+              "skipUrlSync": false
+            }
+          },
+          {
+            "kind": "TextVariable",
+            "spec": {
+              "name": "db_ns",
+              "current": {
+                "text": "cnpg-system",
+                "value": "cnpg-system"
+              },
+              "query": "cnpg-system",
+              "label": "DB namespace",
+              "hide": "dontHide",
+              "skipUrlSync": false
+            }
+          },
+          {
+            "kind": "TextVariable",
+            "spec": {
+              "name": "cluster",
+              "current": {
+                "text": "matrix",
+                "value": "matrix"
+              },
+              "query": "matrix",
+              "label": "CNPG cluster",
+              "hide": "dontHide",
+              "skipUrlSync": false
+            }
+          },
+          {
+            "kind": "TextVariable",
+            "spec": {
+              "name": "pooler",
+              "current": {
+                "text": "pooler-matrix-rw",
+                "value": "pooler-matrix-rw"
+              },
+              "query": "pooler-matrix-rw",
+              "label": "Pooler",
+              "hide": "dontHide",
+              "skipUrlSync": false
+            }
+          }
+        ],
+        "preferences": {
+          "layout": {
+            "kind": "GridLayout",
+            "spec": {
+              "items": []
+            }
+          }
+        }
+      }
+    }

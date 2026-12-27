@@ -1,0 +1,16 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: node-exporter-workstation
+  namespace: monitoring
+spec:
+  jobName: node-exporter
+  targetEndpoints:
+    - targets:
+        - 10.0.100.5:9100
+      path: /metrics
+      scheme: http
+      interval: 30s
+      scrapeTimeout: 10s
+      labels:
+        instance: workstation

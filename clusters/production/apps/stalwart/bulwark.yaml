@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: bulwark
-          image: ghcr.io/bulwarkmail/webmail:latest@sha256:0cc53003a3d563d826911610b062d1202f1717f642019c6fe5fc1fa958b7ff62
+          image: ghcr.io/bulwarkmail/webmail:latest@sha256:67c73c1c5b876cc5020fddf79fd6ac879dd1780cb0fb231caba38c0ab49610fd
           env:
             - name: JMAP_SERVER_URL
               value: https://mail.as216455.net

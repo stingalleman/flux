@@ -5,6 +5,10 @@ metadata:
   namespace: stalwart
 spec:
   secretName: mail.as216455.net-prod-tls
+  privateKey:
+    rotationPolicy: Always
+    algorithm: ECDSA
+    size: 384
   issuerRef:
     name: letsencrypt-prod
     kind: ClusterIssuer

@@ -5,14 +5,11 @@ metadata:
   namespace: cert-manager
 spec:
   acme:
-    # The ACME server URL
     server: https://acme-v02.api.letsencrypt.org/directory
-    # Email address used for ACME registration
-    email: stingalleman@icloud.com
-    # Name of a secret used to store the ACME account private key
+    profile: shortlived
+    email: noc@as216455.net
     privateKeySecretRef:
       name: letsencrypt-prod
-    # Enable the HTTP-01 challenge provider
     solvers:
       - dns01:
           rfc2136:
@@ -25,11 +22,8 @@ spec:
         selector:
           dnsZones:
             - "stingalleman.nl"
-            # - "pakket.sh"
-            # - "stingalleman.dev"
             - "maishond.nl"
             - "as216455.net"
-            # - "mais.dog"
             - "isaensting.nl"
             - "doubleblind.nl"
             - "fleurdesmontagnes.nl"

@@ -26,6 +26,7 @@ spec:
         enableListenerSet: true
       featureGates:
         ListenerSets: true
+        ACMEUseARI: true
 
     crds:
       enabled: true

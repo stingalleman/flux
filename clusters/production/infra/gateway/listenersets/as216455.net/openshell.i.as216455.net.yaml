@@ -3,6 +3,11 @@ kind: ListenerSet
 metadata:
   name: openshell.i.as216455.net
   namespace: gateway
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    cert-manager.io/private-key-algorithm: ECDSA
+    cert-manager.io/private-key-size: "384"
+    cert-manager.io/private-key-rotation-policy: Always
 spec:
   parentRef:
     name: internal
@@ -16,7 +21,7 @@ spec:
       tls:
         mode: Terminate
         certificateRefs:
-          - name: i.as216455.net-tls-prod
+          - name: openshell.i.as216455.net-tls-prod
       allowedRoutes:
         namespaces:
           from: Selector

@@ -1,0 +1,16 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: node-exporter-pve
+  namespace: monitoring
+spec:
+  jobName: node-exporter-pve
+  targetEndpoints:
+    - targets:
+        - 10.10.10.2:9100
+      path: /metrics
+      scheme: http
+      interval: 30s
+      scrapeTimeout: 10s
+      labels:
+        instance: pve

@@ -4,7 +4,7 @@ metadata:
   name: node-exporter-workstation
   namespace: monitoring
 spec:
-  jobName: node-exporter
+  jobName: node-exporter-workstation
   targetEndpoints:
     - targets:
         - 10.0.100.5:9100
@@ -21,7 +21,7 @@ metadata:
   name: gpu-exporter-workstation
   namespace: monitoring
 spec:
-  jobName: node-exporter
+  jobName: gpu-exporter-workstation
   targetEndpoints:
     - targets:
         - 10.0.100.5:9400

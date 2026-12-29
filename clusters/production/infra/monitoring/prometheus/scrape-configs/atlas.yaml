@@ -2,7 +2,6 @@ apiVersion: monitoring.coreos.com/v1alpha1
 kind: ScrapeConfig
 metadata:
   name: atlas-exporter
-  namespace: monitoring
   labels:
     release: monitoring-stack
 spec:

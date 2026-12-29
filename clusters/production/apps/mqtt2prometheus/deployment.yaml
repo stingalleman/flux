@@ -23,8 +23,11 @@ spec:
           image: ghcr.io/hikhvar/mqtt2prometheus:v0.1.8-RC2@sha256:8e166d36feaa5ddcad703eef3a2c5167a154d6eef306a40fe6509861580c0714
           resources:
             limits:
-              memory: 512Mi
-              cpu: 1000m
+              memory: 75Mi
+              cpu: 100m
+            requests:
+              memory: 30Mi
+              cpu: 50m
           ports:
             - containerPort: 9641
               name: metrics

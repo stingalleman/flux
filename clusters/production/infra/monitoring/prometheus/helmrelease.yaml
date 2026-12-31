@@ -5,7 +5,7 @@ metadata:
 spec:
   chart:
     spec:
-      version: 96.11.1
+      version: 96.14.2
       chart: kube-prometheus-stack
       sourceRef:
         kind: HelmRepository
